@@ -26,11 +26,14 @@ import struct
 import sys
 from pathlib import Path
 
+# 发布版路径（与开发工作区不同）：
+#   WS       仓库根
+#   TOOLS    tools/  （内含 deploy_ram.py、ram_loader/、vendor/pmca/）
+#   SYSROOT  需要用户从自己的相机 dump 里提取 glibc 放到这里
 WS = Path(__file__).resolve().parents[1]
-REPO = WS / "refs" / "a7r3-ram-extension-menu-main"
-TOOLS = REPO / "tools"
+TOOLS = WS / "tools"
 VENDOR = TOOLS / "vendor"
-SYSROOT = WS / "extracted" / "sysroot"
+SYSROOT = WS / "sysroot"
 
 TARGET_NAMES = ("dlopen", "dlerror")
 

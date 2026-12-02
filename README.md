@@ -102,29 +102,112 @@ im.elf PID        = 155        A7R3 是 158
 
 ---
 
-## 四、包内容
+## 四、仓库内容
 
 ```
 A7R3A-Expanded-Menu-P5/
-├── README.md                       本文（成果总结与使用说明）
+├── README.md                       本文
 ├── DEVELOPMENT.md                  开发文档（架构、构建、调试、踩坑）
 ├── LICENSE                         GPL-3.0 全文
 ├── LICENSE-NOTICE.md               许可说明与致谢
-├── modules/
+├── requirements.txt                注入工具的 Python 依赖
+│
+├── inject.bat                      ★ 一键注入
+├── unload.bat                      ★ 一键卸载（关机前跑）
+├── build.ps1                       模块构建脚本
+│
+├── modules/                        编译好的模块
 │   ├── A7R3A_addon_v12.so          推荐版本
 │   ├── v9_all_sfx_fixed.so         音效常驻版
 │   └── b7_all_nodisptype.so        保守版
+│
+├── tools/                          完整注入工具链
+│   ├── r3a_inject.py               入口（已适配 A7R3A 偏移）
+│   ├── deploy_ram.py               部署编排
+│   ├── ram_loader/                 终端 shell + ELF 构建
+│   ├── vendor/pmca/                SENSER 协议栈（MIT）
+│   ├── win_usb_driver.py           Windows 驱动辅助
+│   ├── so_doctor.py                DT_RELCOUNT 改写 / ELF 体检
+│   └── undef_check.py              未定义符号检查
+│
+├── src/                            完整源码（GPL-3.0 要求）
+│   ├── upstream/                   上游 38 个 .c/.h
+│   └── local/                      本项目改动的 3 个
+│
 └── docs/
-    ├── ARCHIVE.md                  完整归档（含 11 章技术记录）
+    ├── ARCHIVE.md                  完整归档（11 章技术记录）
     └── OPEN-ISSUE-shutter-sfx.md   ★ 未解决问题专档，欢迎接手
 ```
 
-**工具链**（`一键注入.bat` / `一键卸载.bat` / `r3a_inject.py`）位于项目工作区，
-不在本包内——它们依赖 `.toolchain` 里的 Python 依赖和固件解析数据。
+---
+
+## 五、快速开始
+
+### 1. 装 Python 依赖
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 2. 准备相机固件里的 glibc
+
+模块编译和注入都需要相机自己的 `libc-2.11.2.so` / `libdl-2.11.2.so`。
+这两个文件**不随仓库分发**（Sony 版权），需要你从自己的相机 dump 里提取：
+
+```
+从 n7 分区（rootfs，ext2）里取出：
+  /lib/libc-2.11.2.so
+  /lib/libdl-2.11.2.so
+  /lib/libpthread-2.11.2.so
+
+放到 repo 根目录的 sysroot/ 下：
+  sysroot/libc-2.11.2.so
+  sysroot/libdl-2.11.2.so
+  sysroot/libpthread-2.11.2.so
+```
+
+> dump 方法见 `docs/ARCHIVE.md`（G0 章节），或参考上游项目的 `dump` 流程。
+
+### 3. 绑定 USB 驱动（仅第一次）
+
+```
+用 Zadig 2.8 把相机的 PID_0336（服务模式）绑定到 libusb-win32
+注意：必须用 2.8，2.9 有 bug
+```
+
+### 4. 注入
+
+```
+① 相机开机 → MENU → 设置 → USB连接 → 大容量存储
+② USB 线连电脑
+③ 双击 inject.bat
+④ 等 15–20 秒
+⑤ 拔线，按 MENU 查看第 7 大类
+```
+
+**换模块**：把 .so 拖到 `inject.bat` 图标上即可。
+
+### 5. 关机前
+
+```
+双击 unload.bat → 看到 [OK] → 拔 USB → 关机
+```
+
+用了带音效的模块时**这一步不能省**，否则下次开机可能卡住（见 `docs/OPEN-ISSUE-shutter-sfx.md`）。
+
+### 命令行用法
+
+```powershell
+python tools\r3a_inject.py --check                    # 只校验偏移，不碰相机
+python tools\r3a_inject.py --so modules\xxx.so        # 注入
+python tools\r3a_inject.py --status                   # 读相机上的运行日志
+python tools\r3a_inject.py --status | Select-String 'SDK_SFX'   # 只看音效
+python tools\r3a_inject.py --quit                     # 干净卸载
+```
 
 ---
 
-## 五、已知限制
+## 六、已知限制
 
 | 限制 | 原因 | 影响 |
 |---|---|---|
@@ -136,7 +219,7 @@ A7R3A-Expanded-Menu-P5/
 
 ---
 
-## 六、致谢
+## 七、致谢
 
 本项目完全建立在前人的工作之上：
 
@@ -150,7 +233,7 @@ A7R3A-Expanded-Menu-P5/
 
 ---
 
-## 七、许可
+## 八、许可
 
 本项目为 **GPL-3.0**（继承自 Kevin 的原始项目），详见 `LICENSE`。
 
