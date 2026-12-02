@@ -1,0 +1,17 @@
+﻿# 构建产物
+build/
+*.o
+*.elf
+
+# 从相机提取的 glibc（Sony 版权，不随仓库分发）
+sysroot/
+.toolchain/
+
+# 相机固件 dump（体积大且属 Sony 版权）
+*.bin
+dumps/
+
+# 本地环境
+__pycache__/
+*.pyc
+.vscode/
