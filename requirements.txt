@@ -1,3 +1,16 @@
-# ????? Python ??
-# ??? pyusb?libusb ???
-pyusb>=1.2
+# A7R3A Expanded Menu - Python dependencies
+#
+# Install:
+#   pip install -r requirements.txt
+#
+# Tested with Python 3.10 - 3.13
+
+# USB transport (talks to the camera in service mode)
+pyusb>=1.2.1
+
+# Assembles the ARM helper stubs (sdk_mmap / sdk_dlopen / cacheflush)
+# used for the remote syscall injection
+keystone-engine>=0.9.2
+
+# SHA-256 for the SENSER auth handshake
+pycryptodome>=3.19

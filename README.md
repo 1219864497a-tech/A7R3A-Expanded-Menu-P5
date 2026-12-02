@@ -132,7 +132,8 @@ A7R3A-Expanded-Menu-P5/
 ├── LICENSE-NOTICE.md               许可说明与致谢
 ├── requirements.txt                注入工具的 Python 依赖
 │
-├── inject.bat                      ★ 一键注入
+├── inject-drop.bat                 ★ 拖拽注入（推荐）
+├── inject.bat                      直接注入默认模块
 ├── unload.bat                      ★ 一键卸载（关机前跑）
 ├── build.ps1                       模块构建脚本
 │
@@ -147,6 +148,7 @@ A7R3A-Expanded-Menu-P5/
 │   ├── ram_loader/                 终端 shell + ELF 构建
 │   ├── vendor/pmca/                SENSER 协议栈（MIT）
 │   ├── win_usb_driver.py           Windows 驱动辅助
+│   ├── ext2_extract.py             从固件 dump 提取文件
 │   ├── so_doctor.py                DT_RELCOUNT 改写 / ELF 体检
 │   └── undef_check.py              未定义符号检查
 │
@@ -197,15 +199,38 @@ pip install -r requirements.txt
 
 ### 4. 注入
 
+**方式 A：拖拽（推荐）**
+
+```
+把 modules\ 里的任意 .so 文件，拖到 inject-drop.bat 图标上，松手
+```
+
+脚本会显示模块名、大小、路径，确认后按任意键开始。
+
+直接双击 `inject-drop.bat`（不带文件）会列出可用模块和用法。
+
+**方式 B：直接双击**
+
+```
+inject-drop.bat  → 提示用法
+inject.bat       → 直接注入默认模块（A7R3A_addon_v12.so）
+```
+
+**方式 C：命令行**
+
+```powershell
+inject-drop.bat modules\b7_all_nodisptype.so
+```
+
+注入流程：
+
 ```
 ① 相机开机 → MENU → 设置 → USB连接 → 大容量存储
 ② USB 线连电脑
-③ 双击 inject.bat
+③ 拖 SO 到 inject-drop.bat
 ④ 等 15–20 秒
 ⑤ 拔线，按 MENU 查看第 7 大类
 ```
-
-**换模块**：把 .so 拖到 `inject.bat` 图标上即可。
 
 ### 5. 关机前
 
@@ -213,7 +238,7 @@ pip install -r requirements.txt
 双击 unload.bat → 看到 [OK] → 拔 USB → 关机
 ```
 
-用了带音效的模块时**这一步不能省**，否则下次开机可能卡住（见 `docs/OPEN-ISSUE-shutter-sfx.md`）。
+**只在注入 v9 时必需**（v12 和 b7 可以直接关机）。
 
 ### 命令行用法
 
@@ -223,6 +248,47 @@ python tools\r3a_inject.py --so modules\xxx.so        # 注入
 python tools\r3a_inject.py --status                   # 读相机上的运行日志
 python tools\r3a_inject.py --status | Select-String 'SDK_SFX'   # 只看音效
 python tools\r3a_inject.py --quit                     # 干净卸载
+```
+
+### 找不到 Python 怎么办
+
+脚本按这个顺序找 Python：
+
+```
+① .tools-py\python.exe         （放在脚本旁边的便携版）
+② python-path.txt              （一行，写完整路径）
+③ py.exe                       （python.org 安装器自带的启动器）
+④ python.exe in PATH           （会跳过 Microsoft Store 的占位程序）
+⑤ %LOCALAPPDATA%\Programs\Python\Python3*
+⑥ C:\Python3*
+```
+
+**最省事的办法**：新建一个 `python-path.txt`，里面只写一行：
+
+```
+C:\你的路径\python.exe
+```
+
+这个文件已在 `.gitignore` 里，不会污染仓库。
+
+### 依赖装在哪
+
+脚本的 `PYTHONPATH` 依次包含：
+
+```
+.toolchain\           ← 如果有（pip install --target .toolchain -r requirements.txt）
+tools\
+tools\vendor\
+```
+
+所以两种装法都行：
+
+```powershell
+# 装到当前 Python 环境
+pip install -r requirements.txt
+
+# 或者装到本地 .toolchain（不污染全局）
+pip install --target .toolchain -r requirements.txt
 ```
 
 ---
