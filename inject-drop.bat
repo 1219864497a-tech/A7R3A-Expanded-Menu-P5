@@ -66,6 +66,11 @@ echo     1. Camera ON, MENU - Setup - USB Connection - Mass Storage
 echo     2. USB cable connected to this PC
 echo     3. First time only: Zadig 2.8 bound libusb-win32 to PID_0336
 echo.
+echo   *** DEVELOPMENT BUILD - NOT STABLE ***
+echo   All modules here are unverified development builds.
+echo   Untested bugs may crash the camera and lose the module.
+echo   Do not rely on it for important shoots.
+echo.
 echo   This only writes camera RAM (/tmp_bt tmpfs).
 echo   Power cycle restores everything. Flash is NOT touched.
 echo.
